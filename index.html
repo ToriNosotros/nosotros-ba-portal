@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nosotros · BA Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a; --charcoal: #141414; --charcoal2: #1c1c1c;
+    --orange: #c96a28; --orange-dim: rgba(201,106,40,0.14); --orange-border: rgba(201,106,40,0.35);
+    --off-white: #f0ede8; --grey: #888780; --grey-dim: rgba(136,135,128,0.15);
+    --border: rgba(240,237,232,0.1); --border-strong: rgba(240,237,232,0.2);
+    --green: #4ecb9a; --green-dim: rgba(29,158,117,0.14); --green-border: rgba(29,158,117,0.35);
+    --yellow: #d49b40; --yellow-dim: rgba(186,117,23,0.16); --yellow-border: rgba(186,117,23,0.32);
+    --red: #f08080; --red-dim: rgba(226,75,74,0.12); --red-border: rgba(226,75,74,0.28);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--black); color: var(--off-white); min-height: 100vh; }
+
+  .nav { position: sticky; top: 0; z-index: 100; background: var(--charcoal); border-bottom: 0.5px solid var(--border-strong); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; height: 52px; }
+  .wordmark { font-size: 13px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--off-white); text-decoration: none; }
+  .wordmark em { color: var(--orange); font-style: normal; }
+  .nav-tabs { display: flex; gap: 2px; }
+  .nav-tab { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--grey); padding: 7px 14px; border-radius: 6px; cursor: pointer; border: none; background: transparent; transition: all 0.15s; white-space: nowrap; }
+  .nav-tab:hover { color: var(--off-white); background: var(--grey-dim); }
+  .nav-tab.active { color: var(--orange); background: var(--orange-dim); }
+  .badge { background: var(--orange); color: var(--black); border-radius: 10px; padding: 1px 6px; font-size: 10px; font-weight: 700; margin-left: 5px; }
+
+  .view { display: none; max-width: 820px; margin: 0 auto; padding: 28px 24px 60px; }
+  .view.active { display: block; }
+
+  .view-title { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .view-sub { font-size: 13px; color: var(--grey); margin-bottom: 24px; }
+  .section-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 14px; }
+  .label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey); display: block; margin-bottom: 5px; }
+  .hint { font-size: 11px; color: var(--grey); margin-top: 4px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field { display: flex; flex-direction: column; }
+  .field.span2 { grid-column: span 2; }
+  .field input, .field select, .field textarea { background: var(--charcoal2); border: 0.5px solid var(--border-strong); border-radius: 8px; color: var(--off-white); font-family: inherit; font-size: 14px; padding: 10px 13px; outline: none; transition: border-color 0.15s; width: 100%; -webkit-appearance: none; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--orange); }
+  .field select { cursor: pointer; }
+  .field select option { background: #1c1c1c; }
+  .field textarea { resize: vertical; min-height: 72px; }
+  input[type="file"] { display: none; }
+  input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6); cursor: pointer; }
+
+  /* name autocomplete */
+  .name-wrap { position: relative; }
+  .name-dropdown { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 50; background: var(--charcoal2); border: 0.5px solid var(--orange-border); border-radius: 8px; overflow: hidden; display: none; }
+  .name-dropdown.open { display: block; }
+  .name-option { padding: 9px 13px; font-size: 14px; cursor: pointer; transition: background 0.1s; }
+  .name-option:hover, .name-option.highlighted { background: var(--orange-dim); color: var(--off-white); }
+
+  /* mile flag */
+  .mile-flag { display: none; background: var(--yellow-dim); border: 0.5px solid var(--yellow-border); border-radius: 6px; padding: 8px 12px; font-size: 12px; color: var(--yellow); margin-top: 6px; }
+  .mile-flag.show { display: block; }
+
+  .card { background: var(--charcoal); border: 0.5px solid var(--border-strong); border-radius: 10px; padding: 18px 20px; }
+  .card + .card { margin-top: 12px; }
+
+  .mm-box { display: flex; align-items: center; gap: 10px; background: var(--orange-dim); border: 0.5px solid var(--orange-border); border-radius: 8px; padding: 11px 14px; }
+  .mm-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); flex-shrink: 0; }
+  .mm-box p { font-size: 13px; line-height: 1.4; }
+  .mm-box strong { color: var(--orange); }
+
+  .pay-preview { background: var(--orange-dim); border: 0.5px solid var(--orange-border); border-radius: 10px; padding: 16px 20px; margin-top: 16px; display: none; }
+  .pay-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); margin-bottom: 12px; }
+  .pay-rows { display: grid; grid-template-columns: 1fr auto; gap: 5px 20px; font-size: 13px; }
+  .pay-rows .k { color: var(--grey); }
+  .pay-rows .v { text-align: right; }
+  .pay-divider { grid-column: span 2; height: 0.5px; background: var(--border-strong); margin: 4px 0; }
+  .pay-total-k { color: var(--off-white); font-weight: 600; }
+  .pay-total-v { color: var(--orange); font-weight: 700; font-size: 18px; text-align: right; }
+  .net15-note { font-size: 11px; color: var(--grey); margin-top: 8px; }
+
+  .upload-zone { border: 0.5px dashed var(--border-strong); border-radius: 8px; padding: 18px; text-align: center; cursor: pointer; transition: all 0.15s; background: var(--charcoal2); }
+  .upload-zone:hover { border-color: var(--orange); background: var(--orange-dim); }
+  .upload-zone-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+  .upload-zone-sub { font-size: 12px; color: var(--grey); }
+
+  .flow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: var(--charcoal2); border: 0.5px solid var(--border-strong); border-radius: 8px; padding: 12px 16px; margin-top: 16px; }
+  .flow-step { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; background: var(--grey-dim); border-radius: 5px; padding: 5px 10px; color: var(--off-white); white-space: nowrap; }
+  .flow-step.accent { background: var(--orange-dim); color: var(--orange); }
+  .flow-arrow { color: var(--grey); font-size: 13px; }
+
+  .btn { font-family: inherit; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border: none; border-radius: 8px; cursor: pointer; transition: all 0.15s; }
+  .btn-primary { background: var(--orange); color: var(--black); font-size: 13px; padding: 12px 30px; margin-top: 20px; }
+  .btn-primary:hover { opacity: 0.87; }
+  .btn-approve { background: var(--green-dim); color: var(--green); border: 0.5px solid var(--green-border) !important; font-size: 11px; padding: 7px 15px; }
+  .btn-approve:hover { background: rgba(29,158,117,0.25); }
+  .btn-reject { background: var(--red-dim); color: var(--red); border: 0.5px solid var(--red-border) !important; font-size: 11px; padding: 7px 15px; }
+  .btn-reject:hover { background: rgba(226,75,74,0.22); }
+
+  .badge-status { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; border-radius: 4px; padding: 3px 9px; }
+  .badge-pending { background: var(--yellow-dim); color: var(--yellow); border: 0.5px solid var(--yellow-border); }
+  .badge-approved { background: var(--green-dim); color: var(--green); border: 0.5px solid var(--green-border); }
+  .badge-rejected { background: var(--red-dim); color: var(--red); border: 0.5px solid var(--red-border); }
+
+  .inv-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+  .inv-ba-name { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+  .inv-ba-meta { font-size: 12px; color: var(--grey); }
+  .inv-mm-tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: var(--orange-dim); color: var(--orange); border-radius: 4px; padding: 2px 8px; margin-left: 8px; }
+  .inv-lines { border-top: 0.5px solid var(--border); padding-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; font-size: 13px; margin-bottom: 12px; }
+  .inv-lines .ik { color: var(--grey); }
+  .inv-lines .iv { text-align: right; }
+  .inv-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 0.5px solid var(--border-strong); padding-top: 10px; }
+  .inv-total-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--grey); }
+  .inv-total-amt { font-size: 22px; font-weight: 700; color: var(--orange); }
+  .inv-notes { font-size: 12px; color: var(--grey); margin-top: 10px; padding-top: 10px; border-top: 0.5px solid var(--border); }
+  .inv-mile-flag { font-size: 12px; color: var(--yellow); background: var(--yellow-dim); border: 0.5px solid var(--yellow-border); border-radius: 6px; padding: 7px 11px; margin-top: 10px; }
+  .inv-actions { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .inv-bill-note { margin-left: auto; font-size: 11px; color: var(--grey); }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat-card { background: var(--charcoal2); border: 0.5px solid var(--border-strong); border-radius: 8px; padding: 14px 16px; }
+  .stat-card-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey); margin-bottom: 8px; }
+  .stat-card-value { font-size: 26px; font-weight: 700; line-height: 1; }
+  .stat-card-sub { font-size: 11px; color: var(--grey); margin-top: 4px; }
+  .data-table-wrap { overflow-x: auto; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--grey); padding: 0 10px 10px 0; border-bottom: 0.5px solid var(--border-strong); text-align: left; white-space: nowrap; }
+  .data-table td { padding: 9px 10px 9px 0; border-bottom: 0.5px solid var(--border); vertical-align: middle; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .bar-wrap { background: rgba(240,237,232,0.08); border-radius: 3px; height: 5px; width: 80px; overflow: hidden; }
+  .bar-fill { background: var(--orange); height: 100%; border-radius: 3px; }
+  .flag { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; border-radius: 4px; padding: 3px 8px; white-space: nowrap; }
+  .flag-green { background: var(--green-dim); color: var(--green); }
+  .flag-yellow { background: var(--yellow-dim); color: var(--yellow); }
+  .flag-red { background: var(--red-dim); color: var(--red); }
+  .flag-stop { background: rgba(226,75,74,0.2); color: var(--red); border: 0.5px solid var(--red-border); }
+
+  .setup-step { margin-bottom: 14px; }
+  .setup-step-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .setup-num { width: 24px; height: 24px; border-radius: 50%; background: var(--orange); color: var(--black); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .setup-step-title { font-size: 14px; font-weight: 600; }
+  .setup-step-body { font-size: 13px; color: var(--grey); line-height: 1.6; padding-left: 34px; }
+  .setup-step-body strong { color: var(--off-white); }
+  .code { background: #0d0d0d; border: 0.5px solid var(--border-strong); border-radius: 6px; padding: 12px 16px; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--green); margin-top: 10px; overflow-x: auto; white-space: pre; line-height: 1.6; }
+
+  .alert { border-radius: 8px; padding: 12px 16px; font-size: 13px; margin-bottom: 18px; display: none; }
+  .alert-success { background: var(--green-dim); border: 0.5px solid var(--green-border); color: var(--green); }
+
+  .divider { height: 0.5px; background: var(--border-strong); margin: 22px 0; }
+  .empty { text-align: center; padding: 30px 0; color: var(--grey); font-size: 13px; }
+
+  @media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .field.span2 { grid-column: span 1; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .nav-tabs { gap: 1px; }
+    .nav-tab { padding: 6px 9px; font-size: 10px; }
+    .flow { gap: 4px; }
+    .flow-step { font-size: 10px; padding: 4px 8px; }
+  }
+  @media (max-width: 400px) { .stat-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="wordmark">NOSOTROS<em> ·</em> BA PORTAL</span>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchView('submit',this)">Submit Event</button>
+    <button class="nav-tab" onclick="switchView('approve',this)">Approvals <span class="badge" id="pending-badge">2</span></button>
+    <button class="nav-tab" onclick="switchView('analytics',this)">Analytics</button>
+    <button class="nav-tab" onclick="switchView('setup',this)">Setup</button>
+  </div>
+</nav>
+
+<!-- ══ SUBMIT ══ -->
+<div id="view-submit" class="view active">
+
+  <div id="submit-alert" class="alert alert-success">
+    Submitted. <strong id="submit-mm-name"></strong> has been notified and will review within 24 hours. Payment via Bill.com on NET15 from approval date.
+  </div>
+
+  <p class="view-title">Event Recap Submission</p>
+  <p class="view-sub">Complete after every tasting or demo. Estimated pay updates live as you fill out the form.</p>
+
+  <div class="form-grid">
+
+    <!-- Name -->
+    <div class="field">
+      <label class="label">Your Name</label>
+      <div class="name-wrap">
+        <input id="f-name" type="text" placeholder="Type your full name" autocomplete="off"
+               oninput="onNameInput()" onblur="onNameBlur()" onkeydown="onNameKeydown(event)">
+        <div class="name-dropdown" id="name-dropdown"></div>
+      </div>
+      <span class="hint">Start typing to find your name</span>
+    </div>
+
+    <!-- Market -->
+    <div class="field">
+      <label class="label">Market / State</label>
+      <select id="f-market" onchange="onMarketChange()">
+        <option value="">Select market</option>
+        <option value="California">California</option>
+        <option value="Texas">Texas</option>
+        <option value="Florida">Florida</option>
+        <option value="Nevada">Nevada</option>
+        <option value="Illinois">Illinois</option>
+        <option value="Wisconsin">Wisconsin</option>
+      </select>
+    </div>
+
+    <!-- Territory Rep -->
+    <div class="field" id="territory-field" style="display:none;">
+      <label class="label">Territory Rep</label>
+      <select id="f-territory">
+        <option value="">Select rep</option>
+      </select>
+    </div>
+
+    <!-- MM box -->
+    <div class="field span2" id="mm-field" style="display:none;">
+      <label class="label">Your Market Manager</label>
+      <div class="mm-box">
+        <div class="mm-dot"></div>
+        <p>Assigned: <strong id="mm-name-display">—</strong> &nbsp;·&nbsp; Submission will notify <strong id="mm-email-display">—</strong></p>
+      </div>
+      <span class="hint">Incorrect? Contact your market manager directly.</span>
+    </div>
+
+    <!-- Retailer -->
+    <div class="field span2">
+      <label class="label">Retailer Name</label>
+      <input id="f-retailer" type="text" placeholder="e.g. Total Wine – West Hollywood" oninput="calcPay()">
+    </div>
+
+    <div class="field span2">
+      <label class="label">Retailer Address</label>
+      <input id="f-address" type="text" placeholder="Full street address">
+    </div>
+
+    <div class="field">
+      <label class="label">Date of Event</label>
+      <input id="f-date" type="date">
+    </div>
+
+    <!-- Duration -->
+    <div class="field">
+      <label class="label">Duration (hours)</label>
+      <select id="f-hours" onchange="calcPay()">
+        <option value="">Select duration</option>
+        <option value="1">1 hour</option>
+        <option value="2">2 hours</option>
+        <option value="3">3 hours</option>
+        <option value="4">4 hours</option>
+        <option value="5">5 hours</option>
+        <option value="6">6 hours</option>
+        <option value="7">7 hours</option>
+        <option value="8">8 hours</option>
+        <option value="9">9 hours</option>
+        <option value="10">10 hours</option>
+      </select>
+      <span class="hint">Standard tastings are 2–4 hours</span>
+    </div>
+
+    <!-- People tasted -->
+    <div class="field">
+      <label class="label">Approx. People Tasted</label>
+      <input id="f-tasted" type="number" min="0" placeholder="0">
+      <span class="hint">Approximate number of people tasted at this event</span>
+    </div>
+
+    <!-- Bottles -->
+    <div class="field">
+      <label class="label">Bottles Sold (total)</label>
+      <input id="f-bottles" type="number" min="0" placeholder="0" oninput="calcPay()">
+      <span class="hint">Bonus: $5/bottle above 3 sold</span>
+    </div>
+
+    <!-- Miles -->
+    <div class="field span2">
+      <label class="label">Miles Driven (one-way)</label>
+      <input id="f-miles" type="number" min="0" placeholder="0" oninput="onMilesInput()">
+      <span class="hint">$0.65/mi roundtrip — reimbursed on actual miles</span>
+      <div class="mile-flag" id="mile-flag">⚠ Over 50 miles round trip — market manager will review before final approval.</div>
+    </div>
+
+    <!-- Receipts -->
+    <div class="field span2">
+      <label class="label">Receipt Reimbursements ($)</label>
+      <input id="f-receipts" type="number" min="0" step="0.01" placeholder="0.00" oninput="calcPay()">
+      <span class="hint">Upload receipt photo below — required for reimbursement</span>
+    </div>
+
+    <div class="field span2">
+      <label class="label">Receipt Photos</label>
+      <div class="upload-zone" onclick="document.getElementById('receipt-input').click()">
+        <div class="upload-zone-title">Upload receipt photos</div>
+        <div class="upload-zone-sub" id="receipt-label">Click to add · up to 5 files · max 10MB each</div>
+      </div>
+      <input type="file" id="receipt-input" accept="image/*,application/pdf" multiple onchange="handleUpload(this,'receipt-label')">
+    </div>
+
+    <div class="field span2">
+      <label class="label">Event Photo (required)</label>
+      <div class="upload-zone" onclick="document.getElementById('photo-input').click()">
+        <div class="upload-zone-title">Upload your tasting photo</div>
+        <div class="upload-zone-sub" id="photo-label">Photo of you at your setup — click to add</div>
+      </div>
+      <input type="file" id="photo-input" accept="image/*" onchange="handleUpload(this,'photo-label')">
+    </div>
+
+    <div class="field span2">
+      <label class="label">Notes (optional)</label>
+      <textarea id="f-notes" placeholder="Foot traffic, consumer reactions, product questions asked, anything worth flagging for your market manager…"></textarea>
+    </div>
+
+  </div>
+
+  <div class="pay-preview" id="pay-preview">
+    <div class="pay-label">Estimated Pay — Subject to Market Manager Approval</div>
+    <div class="pay-rows">
+      <span class="k">Base pay (<span id="pp-h">0</span>h)</span>
+      <span class="v" id="pp-base">$0.00</span>
+      <span class="k">Mileage (<span id="pp-mi">0</span> mi roundtrip × $0.65)</span>
+      <span class="v" id="pp-mileage">$0.00</span>
+      <span class="k">Bottle bonus (<span id="pp-btl">0</span> bottles · threshold: 4)</span>
+      <span class="v" id="pp-bonus">$0.00</span>
+      <span class="k">Receipt reimbursement</span>
+      <span class="v" id="pp-receipts">$0.00</span>
+      <div class="pay-divider"></div>
+      <span class="pay-total-k">Estimated Total</span>
+      <span class="pay-total-v" id="pp-total">$0.00</span>
+    </div>
+    <div class="net15-note">Payment via Bill.com direct deposit · NET15 from approval date</div>
+  </div>
+
+  <div class="flow">
+    <span class="flow-step">You submit</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step accent">MM notified by email</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step">MM approves</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step accent">Bill.com link → payment team</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step">Direct deposit (NET15)</span>
+  </div>
+
+  <button class="btn btn-primary" onclick="submitForm()">Submit Event Recap</button>
+</div>
+
+
+<!-- ══ APPROVALS ══ -->
+<div id="view-approve" class="view">
+  <p class="view-title">Pending Approvals</p>
+  <p class="view-sub">Review each submission. Approving queues a pre-filled Bill.com payment link to the payment team.</p>
+  <div id="pending-list"></div>
+  <div class="divider"></div>
+  <p class="section-title">Recently Processed</p>
+  <div id="processed-list"><div class="empty">No processed submissions yet.</div></div>
+</div>
+
+
+<!-- ══ ANALYTICS ══ -->
+<div id="view-analytics" class="view">
+  <p class="view-title">Program Analytics</p>
+  <p class="view-sub">Updates on each approved submission. Low run = fewer than 3 bottles sold.</p>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-card-label">Events (90d)</div><div class="stat-card-value">34</div><div class="stat-card-sub">Across 4 markets</div></div>
+    <div class="stat-card"><div class="stat-card-label">Avg Bottle Conv.</div><div class="stat-card-value">4.2</div><div class="stat-card-sub">Bottles per event</div></div>
+    <div class="stat-card"><div class="stat-card-label">Total Spend (90d)</div><div class="stat-card-value" style="color:var(--orange)">$4,180</div><div class="stat-card-sub">Incl. mileage + bonuses</div></div>
+    <div class="stat-card"><div class="stat-card-label">Cost / Bottle Sold</div><div class="stat-card-value">$29.40</div><div class="stat-card-sub">All-in program cost</div></div>
+  </div>
+  <div class="card" style="margin-bottom:14px;">
+    <div class="stat-card-label" style="margin-bottom:14px;">Ambassador Performance</div>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Name</th><th>Market</th><th style="text-align:right">Events</th><th style="text-align:right">Avg Bottles</th><th>Conversion</th><th style="text-align:center">Status</th></tr></thead>
+        <tbody>
+          <tr><td>Alex Rivera</td><td style="color:var(--grey)">CA</td><td style="text-align:right">12</td><td style="text-align:right">5.8</td><td><div class="bar-wrap"><div class="bar-fill" style="width:82%"></div></div></td><td style="text-align:center"><span class="flag flag-green">Top</span></td></tr>
+          <tr><td>Jamie Torres</td><td style="color:var(--grey)">TX</td><td style="text-align:right">9</td><td style="text-align:right">4.1</td><td><div class="bar-wrap"><div class="bar-fill" style="width:58%"></div></div></td><td style="text-align:center"><span class="flag flag-green">Good</span></td></tr>
+          <tr><td>Sam Chen</td><td style="color:var(--grey)">FL</td><td style="text-align:right">8</td><td style="text-align:right">2.9</td><td><div class="bar-wrap"><div class="bar-fill" style="width:41%;background:var(--yellow)"></div></div></td><td style="text-align:center"><span class="flag flag-yellow">Watch</span></td></tr>
+          <tr><td>Morgan Diaz</td><td style="color:var(--grey)">CA</td><td style="text-align:right">5</td><td style="text-align:right">1.4</td><td><div class="bar-wrap"><div class="bar-fill" style="width:20%;background:var(--red)"></div></div></td><td style="text-align:center"><span class="flag flag-red">Review</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="stat-card-label" style="margin-bottom:14px;">Retailer Performance — Discontinue Flag at 3 Consecutive Low-Convert Events</div>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Retailer</th><th>Market</th><th style="text-align:right">Events</th><th style="text-align:right">Avg Bottles</th><th style="text-align:right">Low Runs</th><th style="text-align:center">Recommendation</th></tr></thead>
+        <tbody>
+          <tr><td>Total Wine – West Hollywood</td><td style="color:var(--grey)">CA</td><td style="text-align:right">6</td><td style="text-align:right">6.2</td><td style="text-align:right">0</td><td style="text-align:center"><span class="flag flag-green">Keep</span></td></tr>
+          <tr><td>BevMo – San Diego</td><td style="color:var(--grey)">CA</td><td style="text-align:right">4</td><td style="text-align:right">3.8</td><td style="text-align:right">1</td><td style="text-align:center"><span class="flag flag-yellow">Watch</span></td></tr>
+          <tr><td>Spec's – Houston</td><td style="color:var(--grey)">TX</td><td style="text-align:right">3</td><td style="text-align:right">1.1</td><td style="text-align:right">3</td><td style="text-align:center"><span class="flag flag-stop">Discontinue</span></td></tr>
+          <tr><td>Binny's – Chicago</td><td style="color:var(--grey)">IL</td><td style="text-align:right">4</td><td style="text-align:right">4.5</td><td style="text-align:right">0</td><td style="text-align:center"><span class="flag flag-green">Keep</span></td></tr>
+          <tr><td>ABC Fine Wine – Orlando</td><td style="color:var(--grey)">FL</td><td style="text-align:right">3</td><td style="text-align:right">2.2</td><td style="text-align:right">2</td><td style="text-align:center"><span class="flag flag-red">At Risk</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p style="font-size:11px;color:var(--grey);margin-top:12px;">Low run = event with fewer than 3 bottles sold. Discontinue flag triggers at 3 consecutive low runs at the same location. Analytics are populated from approved submissions only.</p>
+</div>
+
+
+<!-- ══ SETUP ══ -->
+<div id="view-setup" class="view">
+  <p class="view-title">Implementation Guide</p>
+  <p class="view-sub">Steps to connect this portal to real email notifications, Google Sheets, and Bill.com. No developer required — estimated setup time: 45 minutes.</p>
+
+  <div class="card setup-step">
+    <div class="setup-step-header"><div class="setup-num">1</div><div class="setup-step-title">Add your BAs to the roster</div></div>
+    <div class="setup-step-body">
+      Find the <strong>BA_ROSTER</strong> array in the script block. Add one object per BA. Include an optional <strong>hourlyRate</strong> field for BAs paid above the $30 default:
+      <div class="code">{ name: 'First Last', mm: 'Tori M.', mmEmail: 'tori@nosotros.com' },
+{ name: 'Senior BA',  mm: 'Tori M.', mmEmail: 'tori@nosotros.com', hourlyRate: 35 }</div>
+    </div>
+  </div>
+
+  <div class="card setup-step">
+    <div class="setup-step-header"><div class="setup-num">2</div><div class="setup-step-title">Connect Google Sheets + Apps Script for email notifications</div></div>
+    <div class="setup-step-body">
+      In your Google Sheet go to <strong>Extensions → Apps Script</strong> and paste this as an <strong>onFormSubmit</strong> trigger:
+      <div class="code">function onFormSubmit(e) {
+  const row      = e.values;
+  const baName   = row[1];
+  const market   = row[2];
+  const retailer = row[3];
+  const date     = row[4];
+  const total    = row[10];
+  const miles    = parseFloat(row[7]) || 0;
+
+  const mmLookup = {
+    'California': { name: 'Brody S.',  email: 'brody@nosotrostequila.com' },
+    'Texas':      { name: 'Zak D.',    email: 'zak@nosotrostequila.com' },
+    'Florida':    { name: 'Zak D.',    email: 'zak@nosotrostequila.com' },
+    'Nevada':     { name: 'Zak D.',    email: 'zak@nosotrostequila.com' },
+    'Illinois':   { name: 'Pati D.',   email: 'pati@nosotrostequila.com' },
+    'Wisconsin':  { name: 'Brody S.',  email: 'brody@nosotrostequila.com' },
+  };
+
+  const mm = mmLookup[market] || { name: 'Tori D.', email: 'tori@nosotrostequila.com' };
+  const mileNote = (miles * 2 > 50)
+    ? '\n⚠ MILEAGE FLAG: ' + (miles*2) + ' miles round trip — please review before approving.\n'
+    : '';
+
+  GmailApp.sendEmail(
+    mm.email,
+    'New BA Submission — ' + baName + ' · ' + retailer + ' · ' + date,
+    mm.name + ',\n\n' + baName + ' submitted an event recap.\n\n' +
+    'Retailer: ' + retailer + '\nDate: ' + date + '\nTotal: $' + total +
+    mileNote + '\n\nReview here:\nYOUR_SHEET_URL\n\n— Nosotros BA Portal'
+  );
+}</div>
+    </div>
+  </div>
+
+  <div class="card setup-step">
+    <div class="setup-step-header"><div class="setup-num">3</div><div class="setup-step-title">Generate pre-filled Bill.com link on approval</div></div>
+    <div class="setup-step-body">
+      Add an <strong>Approved</strong> checkbox column and a second Apps Script with an <strong>onEdit</strong> trigger:
+      <div class="code">function onEdit(e) {
+  const APPROVE_COL = 12; const NAME_COL = 2;
+  const TOTAL_COL = 11;   const DATE_COL = 5;
+  if (e.range.getColumn() !== APPROVE_COL || e.value !== 'TRUE') return;
+  const sheet  = e.source.getActiveSheet();
+  const row    = e.range.getRow();
+  const baName = sheet.getRange(row, NAME_COL).getValue();
+  const amount = sheet.getRange(row, TOTAL_COL).getValue();
+  const date   = sheet.getRange(row, DATE_COL).getValue();
+  const vendorIds = { 'Alex Rivera': 'VENDOR_ID', 'Jamie Torres': 'VENDOR_ID' };
+  const vendorId  = vendorIds[baName] || 'UNKNOWN';
+  const memo      = encodeURIComponent('BA Event – ' + baName + ' – ' + date);
+  const billUrl   = 'https://app.bill.com/Pay/' + vendorId + '?amount=' + amount + '&memo=' + memo;
+  GmailApp.sendEmail('tori@nosotros.com',
+    'Ready to Pay: ' + baName + ' — $' + amount + ' (NET15)',
+    'BA: ' + baName + '\nAmount: $' + amount + '\n\nOpen in Bill.com:\n' + billUrl);
+}</div>
+    </div>
+  </div>
+
+  <div class="card setup-step">
+    <div class="setup-step-header"><div class="setup-num">4</div><div class="setup-step-title">Host this file for BA access</div></div>
+    <div class="setup-step-body">
+      <strong>Option A — GitHub Pages (free, 10 min):</strong> Upload as index.html → Settings → Pages → Enable.<br><br>
+      <strong>Option B — Netlify (free, 5 min):</strong> Drag and drop at netlify.com → instant URL.<br><br>
+      <strong>Option C — Custom domain:</strong> Deploy as <strong>portal.nosotros.com</strong>.
+    </div>
+  </div>
+
+  <div class="card" style="border-color:var(--orange-border);">
+    <div class="pay-label" style="margin-bottom:10px;">Pay Rate Reference</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;font-size:13px;">
+      <div><div class="label">Default Hourly</div><strong style="font-size:18px;color:var(--orange)">$30.00</strong></div>
+      <div><div class="label">Mileage Rate</div><strong style="font-size:18px;color:var(--orange)">$0.65/mi</strong></div>
+      <div><div class="label">Bottle Bonus</div><strong style="font-size:18px;color:var(--orange)">$5 over 3</strong></div>
+    </div>
+    <div style="font-size:11px;color:var(--grey);margin-top:10px;">Custom hourly rates per BA are set via the <code style="font-family:'DM Mono';font-size:11px;color:var(--green);background:#0d0d0d;padding:1px 6px;border-radius:3px;">hourlyRate</code> field in the BA_ROSTER array. If omitted, the $30 default applies.</div>
+  </div>
+</div>
+
+
+<script>
+  // ── CONSTANTS ──
+  const DEFAULT_HOURLY  = 30;
+  const MILEAGE_RATE    = 0.65;
+  const BONUS_THRESHOLD = 4;
+  const BONUS_PER_BTL   = 5;
+  const MILE_FLAG_RT    = 50; // round-trip miles above which a flag is shown
+
+  // ── BA ROSTER ──
+  // hourlyRate is optional — omit to use the $30 default
+  const BA_ROSTER = [
+    { name: 'Abraham Rodriguez',  mm: 'Brody S.',   mmEmail: 'brody@nosotrostequila.com',  billId: '0165084779253481' },
+    { name: 'Alexis LeBlanc',     mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0234614220437981' },
+    { name: 'Alyssa Valle',       mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0280218085577786' },
+    { name: 'Amy Hume',           mm: 'Pati D.',    mmEmail: 'pati@nosotrostequila.com',   billId: '0265467064979947' },
+    { name: 'Arnold Ramos',       mm: 'Tori D.',    mmEmail: 'tori@nosotrostequila.com',   billId: '0236107428155081' },
+    { name: 'Brad Coburn',        mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0213300274822188' },
+    { name: 'Brandon Ramstack',   mm: 'Brody S.',   mmEmail: 'brody@nosotrostequila.com',  billId: '0128680317958600' },
+    { name: 'Britani Burdick',    mm: 'Brody S.',   mmEmail: 'brody@nosotrostequila.com',  billId: '0213824785138321' },
+    { name: 'Brittini Samson',    mm: 'Niko L.',    mmEmail: 'niko@nosotrostequila.com',   billId: '0279216474096386' },
+    { name: 'Carley Newman',      mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0264183137917257' },
+    { name: 'Christian Aguilera', mm: 'Tori D.',    mmEmail: 'tori@nosotrostequila.com',   billId: '0226147871448734' },
+    { name: 'Cynthia Batista',    mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0298215931919749' },
+    { name: 'Despina Kouimanis',  mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0297335863293359' },
+    { name: 'Edward Valle',       mm: 'Tori D.',    mmEmail: 'tori@nosotrostequila.com',   billId: '0223762934466911' },
+    { name: 'Elizabeth Behring',  mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0253722140890712' },
+    { name: 'Elizabeth Fernandez',mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0241288990296025' },
+    { name: 'Evelyn Baca',        mm: 'Pati D.',    mmEmail: 'pati@nosotrostequila.com',   billId: '0260051563115915', hourlyRate: 35 },
+    { name: 'Garrett Hargrove',   mm: 'Tori D.',    mmEmail: 'tori@nosotrostequila.com',   billId: '0218185956057666' },
+    { name: 'Giovanni DiPolalo',  mm: 'Andrew V.',  mmEmail: 'andrew@nosotrostequila.com', billId: '0160530413711686' },
+    { name: 'Gurtej (TJ) Walha',  mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0272326818038013' },
+    { name: 'Heather Doody',      mm: 'Brody S.',   mmEmail: 'brody@nosotrostequila.com',  billId: '0209770615160784', hourlyRate: 35 },
+    { name: 'Jason Sandoval',     mm: 'Tori D.',    mmEmail: 'tori@nosotrostequila.com',   billId: '0222920710200372' },
+    { name: 'Jayda Washington',   mm: 'Brody S.',   mmEmail: 'brody@nosotrostequila.com',  billId: '0255322445251293' },
+    { name: 'Jenny Lafreniere',   mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0224263073972553' },
+    { name: 'Jessica Green',      mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0239570803520433' },
+    { name: 'Joel Raymond',       mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0293841075201381' },
+    { name: 'Judy Perkins',       mm: 'Tori D.',    mmEmail: 'tori@nosotrostequila.com',   billId: '0203005708503161' },
+    { name: 'Julia Wunderlich',   mm: 'Niko L.',    mmEmail: 'niko@nosotrostequila.com',   billId: '0256126290027282' },
+    { name: 'Julian Corey',       mm: 'Tori D.',    mmEmail: 'tori@nosotrostequila.com',   billId: '0244551824362014', hourlyRate: 40 },
+    { name: 'Kari Lund',          mm: 'Brody S.',   mmEmail: 'brody@nosotrostequila.com',  billId: '0262015959858149', hourlyRate: 35 },
+    { name: 'Kayla Bloomer',      mm: 'Tori D.',    mmEmail: 'tori@nosotrostequila.com',   billId: '0223997603509722' },
+    { name: 'Krystal Mendez',     mm: 'Niko L.',    mmEmail: 'niko@nosotrostequila.com',   billId: '0153989759326189' },
+    { name: 'Lauren Meyer',       mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0269237533088850' },
+    { name: 'Meagan Ehlke',       mm: 'Brody S.',   mmEmail: 'brody@nosotrostequila.com',  billId: '0281257629054692' },
+    { name: 'Nicole Lifer',       mm: 'Tori D.',    mmEmail: 'tori@nosotrostequila.com',   billId: '0281433190010765' },
+    { name: 'Nour Achkouti',      mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0230441907616156' },
+    { name: 'Paige Consigny',     mm: 'Brody S.',   mmEmail: 'brody@nosotrostequila.com',  billId: '0241259879212599' },
+    { name: 'Paige Greely',       mm: 'Brody S.',   mmEmail: 'brody@nosotrostequila.com',  billId: '0268334642337812' },
+    { name: 'Rachel Alderette',   mm: 'Tori D.',    mmEmail: 'tori@nosotrostequila.com',   billId: '0232021915870693', hourlyRate: 35 },
+    { name: 'Rebecca Dearing',    mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0248516346149917' },
+    { name: 'Rebecca Glidden',    mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0242978469955752' },
+    { name: 'Skylar Bryant',      mm: 'Andrew V.',  mmEmail: 'andrew@nosotrostequila.com', billId: '0244951791130216' },
+    { name: 'Tyler Ferguson',     mm: 'Zak D.',     mmEmail: 'zak@nosotrostequila.com',    billId: '0251867913608695' },
+  ];
+
+  // ── TERRITORY REPS BY MARKET ──
+  const TERRITORY_REPS = {
+    'California': ['Kyle', 'Andrew', 'Tori', 'Robby', 'Niko'],
+    'Florida':    ['Kierstin', 'Zak'],
+    'Illinois':   ['Pati', 'Thomas'],
+    'Wisconsin':  ['Brody'],
+  };
+
+  // ── STATE ──
+  let highlightedIndex = -1;
+  let currentHourlyRate = DEFAULT_HOURLY;
+
+  let pendingData = [
+    { id:1, name:'Carley Newman',   mm:'Tori M.', market:'California', territory:'Kyle', retailer:'Total Wine – West Hollywood', date:'Mar 15, 2026', hours:3, tasted:22, bottles:7, miles:18, receipts:0,     notes:'High foot traffic Saturday afternoon. Consumers responded well to the clean story and hearts-only distillation pitch. Several asked about the Mezcal.', status:'pending', hourlyRate:30 },
+    { id:2, name:'Jason Sandoval',  mm:'Tori M.', market:'Texas',      territory:null,   retailer:"Spec's – Houston",           date:'Mar 16, 2026', hours:3, tasted:8,  bottles:2, miles:11, receipts:12.50, notes:'Slow foot traffic. Low conversion. Third low-convert event at this location.', status:'pending', hourlyRate:30 },
+  ];
+  let processedData = [];
+
+  // ── TERRITORY REP ──
+  function onMarketChange() {
+    const market = document.getElementById('f-market').value;
+    const tf     = document.getElementById('territory-field');
+    const ts     = document.getElementById('f-territory');
+    const reps   = TERRITORY_REPS[market];
+    if (reps) {
+      ts.innerHTML = '<option value="">Select rep</option>' +
+        reps.map(r => `<option value="${r}">${r}</option>`).join('');
+      tf.style.display = 'flex';
+    } else {
+      tf.style.display = 'none';
+      ts.innerHTML = '<option value="">Select rep</option>';
+    }
+    calcPay();
+  }
+
+  // ── NAME AUTOCOMPLETE ──
+  function onNameInput() {
+    const val = document.getElementById('f-name').value.trim().toLowerCase();
+    const dd  = document.getElementById('name-dropdown');
+    highlightedIndex = -1;
+    if (!val) { dd.classList.remove('open'); clearMM(); return; }
+    const matches = BA_ROSTER.filter(b => b.name.toLowerCase().includes(val));
+    if (!matches.length) { dd.classList.remove('open'); clearMM(); return; }
+    dd.innerHTML = matches.map(b =>
+      `<div class="name-option" data-name="${b.name}" onmousedown="selectName('${b.name}')">${b.name}</div>`
+    ).join('');
+    dd.classList.add('open');
+  }
+
+  function onNameKeydown(e) {
+    const dd = document.getElementById('name-dropdown');
+    const opts = dd.querySelectorAll('.name-option');
+    if (!dd.classList.contains('open') || !opts.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); highlightedIndex = Math.min(highlightedIndex+1, opts.length-1); updateHighlight(opts); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); highlightedIndex = Math.max(highlightedIndex-1, 0); updateHighlight(opts); }
+    else if (e.key === 'Enter' && highlightedIndex >= 0) { e.preventDefault(); selectName(opts[highlightedIndex].dataset.name); }
+    else if (e.key === 'Escape') dd.classList.remove('open');
+  }
+
+  function updateHighlight(opts) {
+    opts.forEach((o,i) => o.classList.toggle('highlighted', i === highlightedIndex));
+  }
+
+  function onNameBlur() {
+    setTimeout(() => document.getElementById('name-dropdown').classList.remove('open'), 150);
+  }
+
+  function selectName(name) {
+    document.getElementById('f-name').value = name;
+    document.getElementById('name-dropdown').classList.remove('open');
+    const ba = BA_ROSTER.find(b => b.name === name);
+    if (ba) {
+      document.getElementById('mm-name-display').textContent  = ba.mm;
+      document.getElementById('mm-email-display').textContent = ba.mmEmail;
+      document.getElementById('mm-field').style.display = 'block';
+      currentHourlyRate = ba.hourlyRate || DEFAULT_HOURLY;
+    } else {
+      clearMM();
+      currentHourlyRate = DEFAULT_HOURLY;
+    }
+    calcPay();
+  }
+
+  function clearMM() {
+    document.getElementById('mm-field').style.display = 'none';
+    currentHourlyRate = DEFAULT_HOURLY;
+  }
+
+  // ── MILES FLAG ──
+  function onMilesInput() {
+    const miles = parseFloat(document.getElementById('f-miles').value) || 0;
+    const flagEl = document.getElementById('mile-flag');
+    flagEl.classList.toggle('show', miles * 2 > MILE_FLAG_RT);
+    calcPay();
+  }
+
+  // ── CALC PAY ──
+  function calcPay() {
+    const hours    = parseFloat(document.getElementById('f-hours').value) || 0;
+    const miles    = parseFloat(document.getElementById('f-miles').value) || 0;
+    const bottles  = parseInt(document.getElementById('f-bottles').value) || 0;
+    const receipts = parseFloat(document.getElementById('f-receipts').value) || 0;
+    const base     = hours * currentHourlyRate;
+    const mileage  = miles * 2 * MILEAGE_RATE;
+    const bonus    = bottles >= BONUS_THRESHOLD ? (bottles - (BONUS_THRESHOLD - 1)) * BONUS_PER_BTL : 0;
+    const total    = base + mileage + bonus + receipts;
+
+    document.getElementById('pp-h').textContent        = hours;
+    document.getElementById('pp-mi').textContent       = (miles * 2).toFixed(0);
+    document.getElementById('pp-btl').textContent      = bottles;
+    document.getElementById('pp-base').textContent     = fmt(base);
+    document.getElementById('pp-mileage').textContent  = fmt(mileage);
+    document.getElementById('pp-bonus').textContent    = bonus > 0 ? '+' + fmt(bonus) : '$0.00';
+    document.getElementById('pp-receipts').textContent = fmt(receipts);
+    document.getElementById('pp-total').textContent    = fmt(total);
+    document.getElementById('pay-preview').style.display = 'block';
+  }
+
+  function handleUpload(input, labelId) {
+    if (input.files && input.files.length)
+      document.getElementById(labelId).textContent = Array.from(input.files).map(f => f.name).join(', ');
+  }
+
+  // ── SUBMIT ──
+  function submitForm() {
+    const name     = document.getElementById('f-name').value.trim();
+    const market   = document.getElementById('f-market').value;
+    const retailer = document.getElementById('f-retailer').value;
+    const date     = document.getElementById('f-date').value;
+    if (!name || !market || !retailer || !date) {
+      alert('Please fill in your name, market, retailer, and event date before submitting.');
+      return;
+    }
+    const ba     = BA_ROSTER.find(b => b.name.toLowerCase() === name.toLowerCase());
+    const mmName = ba ? ba.mm : 'your market manager';
+    document.getElementById('submit-mm-name').textContent = mmName;
+    document.getElementById('submit-alert').style.display = 'block';
+    window.scrollTo(0, 0);
+    ['f-name','f-market','f-retailer','f-address','f-notes'].forEach(id => document.getElementById(id).value = '');
+    ['f-hours','f-bottles','f-miles','f-receipts','f-date','f-tasted'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-territory').innerHTML = '<option value="">Select rep</option>';
+    document.getElementById('territory-field').style.display = 'none';
+    document.getElementById('mile-flag').classList.remove('show');
+    clearMM();
+    document.getElementById('pay-preview').style.display    = 'none';
+    document.getElementById('photo-label').textContent      = 'Photo of you at your setup — click to add';
+    document.getElementById('receipt-label').textContent    = 'Click to add · up to 5 files · max 10MB each';
+    setTimeout(() => document.getElementById('submit-alert').style.display = 'none', 8000);
+  }
+
+  // ── UTILS ──
+  function fmt(n) { return '$' + n.toFixed(2); }
+
+  function calcInvoice(d) {
+    const rate    = d.hourlyRate || DEFAULT_HOURLY;
+    const base    = d.hours * rate;
+    const mileage = d.miles * 2 * MILEAGE_RATE;
+    const bonus   = d.bottles >= BONUS_THRESHOLD ? (d.bottles - (BONUS_THRESHOLD-1)) * BONUS_PER_BTL : 0;
+    return { base, mileage, bonus, receipts: d.receipts, total: +(base+mileage+bonus+d.receipts).toFixed(2), rate };
+  }
+
+  function switchView(id, el) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('view-'+id).classList.add('active');
+    el.classList.add('active');
+  }
+
+  // ── APPROVALS RENDER ──
+  function renderApprovals() {
+    const pending = pendingData.filter(d => d.status === 'pending');
+    document.getElementById('pending-badge').textContent = pending.length;
+
+    const pl = document.getElementById('pending-list');
+    pl.innerHTML = pending.length === 0
+      ? '<div class="empty">No pending submissions.</div>'
+      : pending.map(d => {
+          const inv      = calcInvoice(d);
+          const baRecord = BA_ROSTER.find(b => b.name === d.name);
+          const billId   = baRecord?.billId || 'UNKNOWN';
+          const memo     = encodeURIComponent('BA Event – ' + d.name + ' – ' + d.date);
+          const billUrl  = `https://app.bill.com/Pay/${billId}?amount=${inv.total}&memo=${memo}`;
+          const territoryLine = d.territory ? ` &nbsp;·&nbsp; Rep: ${d.territory}` : '';
+          const tastedLine    = d.tasted    ? ` &nbsp;·&nbsp; ~${d.tasted} tasted` : '';
+          const mileFlagHtml  = (d.miles * 2 > MILE_FLAG_RT)
+            ? `<div class="inv-mile-flag">⚠ Mileage flag: ${d.miles*2} miles round trip — please review before approving.</div>` : '';
+          return `
+            <div class="card" id="inv-${d.id}">
+              <div class="inv-card-header">
+                <div>
+                  <div class="inv-ba-name">${d.name} <span class="inv-mm-tag">MM: ${d.mm}</span></div>
+                  <div class="inv-ba-meta">${d.retailer} &nbsp;·&nbsp; ${d.market} &nbsp;·&nbsp; ${d.date}${territoryLine}${tastedLine}</div>
+                </div>
+                <span class="badge-status badge-pending">Pending</span>
+              </div>
+              <div class="inv-lines">
+                <span class="ik">Base pay (${d.hours}h × $${inv.rate}/hr)</span><span class="iv">${fmt(inv.base)}</span>
+                <span class="ik">Mileage (${d.miles*2} mi roundtrip × $${MILEAGE_RATE})</span><span class="iv">${fmt(inv.mileage)}</span>
+                <span class="ik">Bottle bonus (${d.bottles} sold · bonus at ${BONUS_THRESHOLD}+)</span><span class="iv">${inv.bonus>0?'+'+fmt(inv.bonus):'$0.00'}</span>
+                <span class="ik">Receipt reimbursement</span><span class="iv">${fmt(inv.receipts)}</span>
+              </div>
+              <div class="inv-total">
+                <span class="inv-total-label">Total — NET15 via Bill.com</span>
+                <span class="inv-total-amt">${fmt(inv.total)}</span>
+              </div>
+              ${mileFlagHtml}
+              ${d.notes ? `<div class="inv-notes">Note: ${d.notes}</div>` : ''}
+              <div class="inv-actions">
+                <button class="btn btn-approve" onclick="approveCard(${d.id})">Approve</button>
+                <button class="btn btn-reject"  onclick="rejectCard(${d.id})">Reject</button>
+                <span class="inv-bill-note">Approval emails payment team a pre-filled Bill.com link for ${fmt(inv.total)}</span>
+              </div>
+            </div>`;
+        }).join('');
+
+    const rl = document.getElementById('processed-list');
+    rl.innerHTML = processedData.length === 0
+      ? '<div class="empty">No processed submissions yet.</div>'
+      : processedData.map(d => {
+          const inv = calcInvoice(d);
+          const ok  = d.status === 'approved';
+          return `
+            <div class="card">
+              <div class="inv-card-header">
+                <div>
+                  <div class="inv-ba-name">${d.name}</div>
+                  <div class="inv-ba-meta">${d.retailer} &nbsp;·&nbsp; ${d.market} &nbsp;·&nbsp; ${d.date}</div>
+                </div>
+                <span class="badge-status ${ok?'badge-approved':'badge-rejected'}">${ok?'Approved':'Rejected'}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--grey);padding-top:10px;border-top:0.5px solid var(--border)">
+                <span>${d.hours}h &nbsp;·&nbsp; ${d.bottles} bottles &nbsp;·&nbsp; ${d.miles*2} mi RT</span>
+                <span style="color:${ok?'var(--green)':'var(--red)'};font-weight:600">${fmt(inv.total)} ${ok?'→ Bill.com link sent':'(voided)'}</span>
+              </div>
+            </div>`;
+        }).join('');
+  }
+
+  function approveCard(id) {
+    const i = pendingData.findIndex(d => d.id === id);
+    if (i===-1) return;
+    pendingData[i].status = 'approved';
+    processedData.unshift(pendingData.splice(i,1)[0]);
+    renderApprovals();
+  }
+
+  function rejectCard(id) {
+    const i = pendingData.findIndex(d => d.id === id);
+    if (i===-1) return;
+    pendingData[i].status = 'rejected';
+    processedData.unshift(pendingData.splice(i,1)[0]);
+    renderApprovals();
+  }
+
+  renderApprovals();
+</script>
+</body></html>
